@@ -23,7 +23,9 @@ export const CITIES_HEADING = {
   subtitle: '',
 } as const
 
+/** Previous shared recap line still stored in some published CMS layouts. */
 export const CITY_RECAP_HEADLINE = 'Relive the Moment'
+const LEGACY_RECAP_HEADLINES = new Set([CITY_RECAP_HEADLINE, 'Relieve the Moment'])
 
 export function getEventDayOfWeek(isoDate: string): string {
   return new Date(`${isoDate}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'long' })
@@ -40,7 +42,7 @@ export const CITIES: City[] = [
     cardImage: 'https://hfms-book.s3.us-east-2.amazonaws.com/Delhi_1797583619764_eglw.jpg',
     registerUrl: 'https://events.hfmsbook.com/events/evt_1782204507893_yu1e3jh',
     completed: {
-      headline: CITY_RECAP_HEADLINE,
+      headline: 'Will Average People Still Matter?',
       note: 'Registration for this city has been closed.',
     },
   },
@@ -54,7 +56,7 @@ export const CITIES: City[] = [
     cardImage: 'https://hfms-book.s3.us-east-2.amazonaws.com/mumbai_1797583619793_43uc.jpg',
     registerUrl: 'https://events.hfmsbook.com/events/evt_1782206616842_rdumm5m',
     completed: {
-      headline: CITY_RECAP_HEADLINE,
+      headline: 'The Human Advantage',
       note: 'Registration for this city has been closed.',
     },
   },
@@ -68,7 +70,7 @@ export const CITIES: City[] = [
     cardImage: 'https://hfms-book.s3.us-east-2.amazonaws.com/banglore_1797583619762_5brt.jpg',
     registerUrl: 'https://events.hfmsbook.com/events/evt_1782206784481_37gn7y8',
     completed: {
-      headline: CITY_RECAP_HEADLINE,
+      headline: 'What AI Cannot Replace',
       note: 'Registration for this city has been closed.',
     },
   },
@@ -82,7 +84,7 @@ export const CITIES: City[] = [
     cardImage: 'https://hfms-book.s3.us-east-2.amazonaws.com/chennai_1797583619762_sa6n.jpg',
     registerUrl: 'https://events.hfmsbook.com/events/evt_1782207095662_7wo2iav',
     completed: {
-      headline: CITY_RECAP_HEADLINE,
+      headline: 'Stay Curious. Stay Inspired.',
       note: 'Registration for this city has been closed.',
     },
   },
@@ -96,7 +98,7 @@ export const CITIES: City[] = [
     cardImage: 'https://hfms-book.s3.us-east-2.amazonaws.com/hyderabad_1797583619764_9dw2.jpg',
     registerUrl: 'https://events.hfmsbook.com/events/evt_1782206956504_6kep5s6',
     completed: {
-      headline: CITY_RECAP_HEADLINE,
+      headline: 'Why Human Potential Still Wins',
       note: 'Registration for this city has been closed.',
     },
   },
@@ -110,7 +112,7 @@ export const CITIES: City[] = [
     cardImage: 'https://hfms-book.s3.us-east-2.amazonaws.com/kolkata_1797583705989_nsyc.jpg',
     registerUrl: 'https://events.hfmsbook.com/events/evt_1782207229198_xl03tt1',
     completed: {
-      headline: CITY_RECAP_HEADLINE,
+      headline: 'What Part of Being Human Will You Never Give Up?',
       note: 'Registration for this city has been closed.',
     },
   },
@@ -166,7 +168,7 @@ function isLegacyBlastHeadline(headline?: string) {
 
 /**
  * Homepage cards come from CMS. Known tour cities pick up the current photos
- * and recap line when a published layout still has the previous values.
+ * and city recap line when a published layout still has the previous values.
  */
 export function resolveCities(cmsCities?: City[] | null): City[] {
   if (!Array.isArray(cmsCities) || cmsCities.length === 0) return ORDERED_CITIES
@@ -183,11 +185,7 @@ export function resolveCities(cmsCities?: City[] | null): City[] {
     const headline = city.completed?.headline
     const useDefaultHeadline =
       Boolean(fallback.completed?.headline) &&
-      (!headline ||
-        isLegacyBlastHeadline(headline) ||
-        headline === CITY_RECAP_HEADLINE ||
-        headline === fallback.theme ||
-        headline === city.theme)
+      (!headline || isLegacyBlastHeadline(headline) || LEGACY_RECAP_HEADLINES.has(headline))
 
     return {
       ...city,

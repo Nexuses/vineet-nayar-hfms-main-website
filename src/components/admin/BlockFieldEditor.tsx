@@ -309,7 +309,7 @@ export function BlockFieldEditor({ block, onChange }: BlockFieldEditorProps) {
                 <Field label="Recap line">
                   <input
                     value={item.completed?.headline || ''}
-                    placeholder="Relive the Moment"
+                    placeholder="City recap line"
                     onChange={(e) => {
                       const headline = e.target.value
                       update({
