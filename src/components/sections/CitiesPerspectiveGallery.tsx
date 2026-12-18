@@ -7,7 +7,7 @@ type CitiesPerspectiveGalleryProps = {
   cities: City[]
 }
 
-const AUTOPLAY_MS = 3000
+const AUTOPLAY_MS = 4000
 /** 3rd pagination dot (1-based) → index 2 */
 const INITIAL_PAGE_INDEX = 2
 /** Only paint this many neighbors on each side of the active card. */
@@ -102,7 +102,12 @@ const CityGalleryCard = memo(function CityGalleryCard({
               Coming Soon
             </span>
           ) : recapSlug && recapLabel ? (
-            <Link className="city-gallery-cta" href={`/events/${recapSlug}`}>
+            <Link
+              className="city-gallery-cta"
+              href={`/events/${recapSlug}`}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
+            >
               {recapLabel}
             </Link>
           ) : city.completed ? (
@@ -110,7 +115,14 @@ const CityGalleryCard = memo(function CityGalleryCard({
               Closed
             </span>
           ) : city.registerUrl ? (
-            <a className="city-gallery-cta" href={city.registerUrl} target="_blank" rel="noopener noreferrer">
+            <a
+              className="city-gallery-cta"
+              href={city.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => event.stopPropagation()}
+            >
               Register
             </a>
           ) : null}
@@ -225,6 +237,9 @@ export function CitiesPerspectiveGallery({ cities }: CitiesPerspectiveGalleryPro
         className="city-gallery-stage"
         onPointerDown={(event) => {
           if (event.button !== 0) return
+          if ((event.target as HTMLElement).closest('a, button.city-gallery-nav-btn, .city-gallery-cta')) {
+            return
+          }
           dragRef.current = { pointerId: event.pointerId, startX: event.clientX }
           event.currentTarget.setPointerCapture(event.pointerId)
         }}

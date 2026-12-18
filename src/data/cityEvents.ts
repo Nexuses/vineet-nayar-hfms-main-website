@@ -25,14 +25,6 @@ export interface CityEvent {
 const EVENT_OVERLAY =
   'linear-gradient(160deg, rgba(17,17,17,0.55) 0%, rgba(17,17,17,0.92) 100%)'
 
-const COMING_SOON = {
-  badge: 'Coming Soon',
-  date: 'TBA',
-  time: 'TBA',
-  entry: 'TBA',
-  description: 'Details TBA',
-} as const
-
 export const CITY_EVENTS_HEADING = {
   titleLead: 'The World Tour',
   titleHighlight: 'A Global Movement',
@@ -84,74 +76,30 @@ export const CITY_EVENTS: CityEvent[] = [
     detailsHref: '/events/dubai',
     ctaLabel: 'Inside Dubai Event',
   },
-  {
-    id: 'new-york',
-    label: 'New York',
-    ariaLabel: 'New York — Coming soon',
-    // Demo image (Unsplash) — replace when final asset is ready:
-    // https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=900&q=80&auto=format&fit=crop
-    image: 'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=900&q=80&auto=format&fit=crop',
-    colorLayer: EVENT_OVERLAY,
-    badge: COMING_SOON.badge,
-    overlayCity: 'New York',
-    date: COMING_SOON.date,
-    time: COMING_SOON.time,
-    entry: COMING_SOON.entry,
-    description: COMING_SOON.description,
-    registerCity: 'New York',
-    dotLabel: 'New York',
-    isOpen: false,
-  },
-  {
-    id: 'london',
-    label: 'London',
-    ariaLabel: 'London — Coming soon',
-    // Demo image (Unsplash) — replace when final asset is ready:
-    // https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=900&q=80&auto=format&fit=crop
-    image: 'https://hfms-book.s3.us-east-2.amazonaws.com/1105_1782994426419_y93w.jpg',
-    colorLayer: EVENT_OVERLAY,
-    badge: COMING_SOON.badge,
-    overlayCity: 'London',
-    date: COMING_SOON.date,
-    time: COMING_SOON.time,
-    entry: COMING_SOON.entry,
-    description: COMING_SOON.description,
-    registerCity: 'London',
-    dotLabel: 'London',
-    isOpen: false,
-  },
-  {
-    id: 'singapore',
-    label: 'Singapore',
-    ariaLabel: 'Singapore — Coming soon',
-    // Demo image (Unsplash) — replace when final asset is ready:
-    // https://images.unsplash.com/photo-1548919973-5cef591cdbc9?w=900&q=80&auto=format&fit=crop
-    image: 'https://hfms-book.s3.us-east-2.amazonaws.com/666_1782994531190_sr8n.jpg',
-    colorLayer: EVENT_OVERLAY,
-    badge: COMING_SOON.badge,
-    overlayCity: 'Singapore',
-    date: COMING_SOON.date,
-    time: COMING_SOON.time,
-    entry: COMING_SOON.entry,
-    description: COMING_SOON.description,
-    registerCity: 'Singapore',
-    dotLabel: 'Singapore',
-    isOpen: false,
-  },
 ]
 
+const HIDDEN_CITY_EVENT_KEYS = new Set(['new-york', 'new york', 'london', 'singapore'])
+
+function isHiddenCityEvent(event: CityEvent) {
+  const id = String(event.id || '').trim().toLowerCase()
+  const label = String(event.label || event.overlayCity || '').trim().toLowerCase()
+  return HIDDEN_CITY_EVENT_KEYS.has(id) || HIDDEN_CITY_EVENT_KEYS.has(label)
+}
+
 /**
- * Merge CMS events with site defaults. CMS can override/reorder known cities;
- * any default city missing from a stale CMS payload (e.g. only Paris + Dubai)
- * is appended so Coming Soon cards still appear.
+ * Merge CMS events with site defaults. Hidden cities stay off the World Tour
+ * even if a published CMS layout still includes them.
  */
 export function resolveCityEvents(cmsEvents?: CityEvent[] | null): CityEvent[] {
   if (!Array.isArray(cmsEvents) || cmsEvents.length === 0) {
     return CITY_EVENTS
   }
 
-  const seen = new Set(cmsEvents.map((event) => event.id).filter(Boolean))
-  const merged = [...cmsEvents]
+  const visibleCms = cmsEvents.filter((event) => !isHiddenCityEvent(event))
+  if (visibleCms.length === 0) return CITY_EVENTS
+
+  const seen = new Set(visibleCms.map((event) => event.id).filter(Boolean))
+  const merged = [...visibleCms]
   for (const fallback of CITY_EVENTS) {
     if (!seen.has(fallback.id)) merged.push(fallback)
   }

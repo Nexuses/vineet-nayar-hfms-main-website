@@ -287,5 +287,10 @@ export function getEventRecapBySlug(slug: string): EventRecap | undefined {
 }
 
 export function getEventRecapByCity(city: string): EventRecap | undefined {
-  return EVENT_RECAPS.find((recap) => recap.city === city)
+  const key = city.trim().toLowerCase()
+  const aliases: Record<string, string> = { bangalore: 'bengaluru' }
+  const normalized = aliases[key] ?? key
+  return EVENT_RECAPS.find(
+    (recap) => recap.city.toLowerCase() === normalized || recap.slug === normalized,
+  )
 }

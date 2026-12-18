@@ -183,7 +183,11 @@ export function resolveCities(cmsCities?: City[] | null): City[] {
     const headline = city.completed?.headline
     const useDefaultHeadline =
       Boolean(fallback.completed?.headline) &&
-      (!headline || isLegacyBlastHeadline(headline) || headline === CITY_RECAP_HEADLINE)
+      (!headline ||
+        isLegacyBlastHeadline(headline) ||
+        headline === CITY_RECAP_HEADLINE ||
+        headline === fallback.theme ||
+        headline === city.theme)
 
     return {
       ...city,
